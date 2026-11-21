@@ -19,3 +19,6 @@
 | D15 | Mutant tué = un test VERT sur la cible non mutée devient rouge ; `-x` seulement si la base est 100 % verte | Sur le SUT buggé, des tests sont déjà rouges : ils ne doivent ni tuer ni masquer de mutants. |
 | D16 | Profil `standard` : ajoute « 0 test en échec », « 0 défaut critique ouvert », « ≥ 80 % des exigences couvertes » aux seuils du document | Sans cela, un SUT à 12 bugs connus pourrait obtenir GO sur la seule couverture. |
 | D17 | Le mutant remplace uniquement le segment source du nœud (positions AST) au lieu de `ast.unparse` du module | Conserve la mise en forme : diff d'une ligne, lisible dans le rapport. |
+| D18 | `check_requirement_quality` : mode heuristique seul côté serveur ; la reformulation est laissée à l'agent | Outils déterministes (règle du projet). Le mode LLM optionnel n'est pas implémenté dans `server/`. |
+| D19 | Outil supplémentaire `describe_sut` (API publique : signatures + docstrings, sans le corps) | Les agents doivent connaître les cibles `module.fonction` pour écrire des cas, tout en restant en boîte noire. |
+| D20 | Criticité d'un module = criticité max des `REQ-xxx` cités dans son code source | Lien automatique code ↔ exigences sans fichier de mapping manuel. |
