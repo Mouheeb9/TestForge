@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from mcp.server.fastmcp import FastMCP
 
 
@@ -26,3 +28,6 @@ def register(mcp: FastMCP) -> None:
                 continue
             raise
         mod.register(mcp)
+    if os.environ.get("TF_TOOL_DESC") == "minimal":  # ablation (c) : descriptions réduites au strict minimum
+        for tool in mcp._tool_manager.list_tools():
+            tool.description = f"Outil {tool.name}."

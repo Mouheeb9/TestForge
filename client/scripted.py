@@ -348,10 +348,12 @@ def runner(task: str, hist: list[dict]) -> tuple[str, list[Call]]:
     max_triage = 4 if route == "failure" else 2
     triaged = [h["input"]["nodeid"] for h in hist if h["name"] == "triage_failure"]
     if route != "tests_pass_check":
-        for f in rt.get("failures", [])[:max_triage]:
-            if f["nodeid"] not in triaged:
-                return (f"Un test rouge n'est pas encore un défaut : triage_failure sur {f['nodeid']}.",
-                        [("triage_failure", {"nodeid": f["nodeid"], "reruns": 2})])
+        named = re.search(r"(test_\w+\.py::\w+)", field(task, "BESOIN"))
+        targets = [named.group(1)] if named else [f["nodeid"] for f in rt.get("failures", [])[:max_triage]]
+        for nodeid in targets:
+            if nodeid not in triaged:
+                return (f"Un test rouge n'est pas encore un défaut : triage_failure sur {nodeid}.",
+                        [("triage_failure", {"nodeid": nodeid, "reruns": 2})])
     if route in ("release", "full_cycle", "new_story") and "run_coverage" not in names:
         return "Couverture lignes/branches pour les critères de sortie.", [("run_coverage", {})]
     if route != "failure" and "mutation_score" not in names:

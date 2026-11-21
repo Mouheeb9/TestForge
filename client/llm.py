@@ -126,6 +126,8 @@ class OllamaLLM(LLMClient):
         self.model = model or os.environ.get("OLLAMA_MODEL", "llama3.2")
         self.host = host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")
         self._n = 0
+        self.seed = int(os.environ.get("TF_SEED", "0"))
+        self.temperature = float(os.environ.get("TF_TEMPERATURE", "0.2"))
 
     @staticmethod
     def available(host: str | None = None) -> bool:
@@ -145,7 +147,8 @@ class OllamaLLM(LLMClient):
                                                     "parameters": t["input_schema"]}} for t in tools]
         async with httpx.AsyncClient(timeout=600) as c:
             r = await c.post(f"{self.host}/api/chat", json={"model": self.model, "messages": msgs, "tools": otools,
-                                                            "stream": False, "options": {"temperature": 0, "seed": 0}})
+                                                            "stream": False, "options": {"temperature": self.temperature, "seed": self.seed,
+                                                                        "num_ctx": 16384}})
             r.raise_for_status()
             data = r.json()
         msg = data.get("message", {})

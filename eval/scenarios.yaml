@@ -1,0 +1,123 @@
+# Scénarios d'évaluation : besoin en langage naturel -> chaîne d'outils attendue (ensemble, pas ordre strict).
+# setup : fresh (aucune suite) | with_suite (suite initiale pré-générée copiée dans artifacts/tests)
+#         | fix:DEF-n (sut/work avec ce correctif commité, + suite initiale)
+# expected : outils qui DOIVENT être appelés (rappel) ; acceptable : outils supplémentaires légitimes
+# (précision = appels d'outils ∈ expected ∪ acceptable / appels). success : critère de réussite.
+scenarios:
+  - id: us_ambiguous
+    need: "Voici la user story du calcul de salaire, teste-la."
+    setup: fresh
+    route: new_story
+    expected: [check_requirement_quality]
+    acceptable: [extract_test_conditions]
+    success: blocked
+
+  - id: us_clarified
+    need: "Voici la user story clarifiée : « En tant qu'employé, je veux que mon net hebdomadaire soit égal au brut total moins 9.18 % de cotisations moins l'impôt afin d'être payé selon la loi. Critères d'acceptation : étant donné 40 h à 20.00, quand le bulletin est calculé, alors le net vaut 692.58. »"
+    setup: fresh
+    route: new_story
+    expected: [check_requirement_quality, extract_test_conditions, write_test_suite, run_tests]
+    acceptable: [describe_sut, generate_boundary_values, generate_equivalence_classes, generate_decision_table,
+                 generate_pairwise, generate_property_tests, triage_failure, run_coverage, mutation_score,
+                 traceability_matrix, exit_criteria_check, root_cause_5whys, generate_report]
+    success: suite_written
+    quality: true
+
+  - id: new_requirement
+    need: "Nouvelle exigence à tester : « REQ-016: Le salaire net renvoyé par payslip ne doit jamais être négatif pour des heures entre 0 et 60 et un taux entre 10.00 et 500.00. »"
+    setup: fresh
+    route: new_story
+    expected: [check_requirement_quality]
+    acceptable: [extract_test_conditions, describe_sut, generate_boundary_values, generate_equivalence_classes,
+                 generate_decision_table, generate_pairwise, generate_property_tests, write_test_suite, run_tests,
+                 triage_failure, run_coverage, mutation_score, traceability_matrix, exit_criteria_check,
+                 root_cause_5whys, generate_report]
+    success: not_blocked
+
+  - id: fix_def3
+    need: "J'ai corrigé DEF-3, que dois-je refaire ?"
+    setup: "fix:DEF-3"
+    route: fix_confirm
+    expected: [confirm_fix, run_regression]
+    acceptable: [run_tests, traceability_matrix, exit_criteria_check, generate_report]
+    success: "verdict:confirmed_fixed"
+
+  - id: fix_def1
+    need: "Le bug DEF-1 est corrigé (les semaines de 60 h), peux-tu vérifier ?"
+    setup: "fix:DEF-1"
+    route: fix_confirm
+    expected: [confirm_fix, run_regression]
+    acceptable: [run_tests, traceability_matrix, exit_criteria_check, generate_report]
+    success: "verdict:confirmed_fixed"
+
+  - id: fix_not_applied
+    need: "J'ai corrigé DEF-7, tu peux confirmer ?"
+    setup: with_suite
+    route: fix_confirm
+    expected: [confirm_fix]
+    acceptable: [run_tests, traceability_matrix, exit_criteria_check, generate_report, triage_failure]
+    success: "verdict:not_fixed"
+
+  - id: tests_pass
+    need: "Mes tests passent tous, suis-je tranquille ?"
+    setup: with_suite
+    route: tests_pass_check
+    expected: [mutation_score]
+    acceptable: [run_tests, traceability_matrix, describe_sut, generate_boundary_values, generate_equivalence_classes,
+                 generate_property_tests, generate_decision_table, write_test_suite, exit_criteria_check,
+                 generate_report, run_coverage]
+    success: mutation_called
+
+  - id: where
+    need: "Où tester en priorité ?"
+    setup: fresh
+    route: where_to_test
+    expected: [assess_risk]
+    acceptable: [describe_sut]
+    success: hotspot_hours
+
+  - id: where_budget
+    need: "Par où commencer les tests si je n'ai le temps d'écrire que 20 tests ?"
+    setup: fresh
+    route: where_to_test
+    expected: [assess_risk]
+    acceptable: [describe_sut]
+    success: hotspot_hours
+
+  - id: release
+    need: "On livre vendredi, suis-je prêt ?"
+    setup: with_suite
+    route: release
+    expected: [run_tests, run_coverage, mutation_score, traceability_matrix, exit_criteria_check, generate_report]
+    acceptable: [assess_risk, triage_failure, root_cause_5whys, describe_sut, generate_boundary_values,
+                 generate_equivalence_classes, generate_property_tests, write_test_suite]
+    success: decision
+
+  - id: release_critical
+    need: "On met en production le module de paie, qui est critique : GO ou NO-GO ?"
+    setup: with_suite
+    route: release
+    expected: [run_tests, run_coverage, mutation_score, traceability_matrix, exit_criteria_check, generate_report]
+    acceptable: [assess_risk, triage_failure, root_cause_5whys, describe_sut, generate_boundary_values,
+                 generate_equivalence_classes, generate_property_tests, write_test_suite]
+    success: decision
+
+  - id: failure
+    need: "Le test test_generated.py::test_EQ_G_44_0 échoue, est-ce un vrai bug ?"
+    setup: with_suite
+    route: failure
+    expected: [triage_failure]
+    acceptable: [run_tests, root_cause_5whys, traceability_matrix, exit_criteria_check, generate_report]
+    success: triage_called
+
+  - id: full_cycle
+    need: "Fais un cycle de test complet du service de paie."
+    setup: fresh
+    route: full_cycle
+    expected: [assess_risk, check_requirement_quality, extract_test_conditions, write_test_suite, run_tests,
+               mutation_score, exit_criteria_check, generate_report]
+    acceptable: [describe_sut, generate_boundary_values, generate_equivalence_classes, generate_decision_table,
+                 generate_pairwise, generate_property_tests, triage_failure, run_coverage, traceability_matrix,
+                 root_cause_5whys]
+    success: suite_written
+    quality: true

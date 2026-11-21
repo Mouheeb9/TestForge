@@ -15,3 +15,5 @@ artifacts/*
 sut/work/
 sut/history_repo/
 eval/results/*.jsonl
+eval/results/
+!eval/results/.gitkeep

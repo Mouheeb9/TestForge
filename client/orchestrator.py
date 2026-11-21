@@ -12,7 +12,7 @@ import re
 import time
 from typing import Any
 
-from client.agents import AGENTS, AgentResult, Budget, run_agent
+from client.agents import AGENTS, AgentResult, AgentSpec, Budget, run_agent
 from client.llm import LLMClient, Usage, make_llm
 from client.mcp_session import MCPSession
 
@@ -33,7 +33,7 @@ def classify_need(need: str) -> dict[str, Any]:
         route = "tests_pass_check"
     elif re.search(r"où tester|ou tester|priorit|par où commencer", n):
         route = "where_to_test"
-    elif re.search(r"livr|release|prêt|pret|mise en prod", n):
+    elif re.search(r"livr|release|prêt|pret|mise en prod|met en prod|production|no-go", n):
         route = "release"
     elif re.search(r"échoue|echoue|rouge|failing|test.*cass", n):
         route = "failure"
@@ -77,7 +77,9 @@ async def _survivors_brief(session: MCPSession, limit: int = 20) -> tuple[float 
 
 async def run_need(need: str, profile: str | None = None, llm: str | LLMClient | None = None,
                    max_calls: int = 25, env: dict[str, str] | None = None, verbose: bool = True,
-                   run_id: str | None = None) -> dict[str, Any]:
+                   run_id: str | None = None, pesticide: bool = True,
+                   disabled_tools: set[str] | None = None) -> dict[str, Any]:
+    """Traite un besoin. ``pesticide=False`` et ``disabled_tools`` servent aux ablations de l'évaluation."""
     model = llm if isinstance(llm, LLMClient) else make_llm(llm)
     budget, usage = Budget(max_calls), Usage()
     log: list[dict] = []
@@ -94,7 +96,10 @@ async def run_need(need: str, profile: str | None = None, llm: str | LLMClient |
             if budget.left <= 0:
                 return AgentResult(name, "(budget épuisé)", stopped="budget")
             say(f"▶ {name}")
-            r = await run_agent(AGENTS[name], task, s, model, budget, usage, max_turns=max_turns, log=log)
+            spec = AGENTS[name]
+            if disabled_tools:
+                spec = AgentSpec(spec.name, spec.role, [x for x in spec.tools if x not in disabled_tools])
+            r = await run_agent(spec, task, s, model, budget, usage, max_turns=max_turns, log=log)
             transcript.append(r)
             for c in r.calls:
                 say(f"   · {c['tool']}{' ✘' if c['is_error'] else ''}")
@@ -142,7 +147,7 @@ async def run_need(need: str, profile: str | None = None, llm: str | LLMClient |
                                       "de régression.")
 
         # Boucle anti-pesticide (principe 5)
-        if route in ("tests_pass_check", "full_cycle", "release") and not outcome.get("blocked"):
+        if pesticide and route in ("tests_pass_check", "full_cycle", "release") and not outcome.get("blocked"):
             target = MUTATION_TARGET[plan["profile"]]
             if route == "tests_pass_check":  # « suis-je tranquille ? » : on vise le seuil du profil critique
                 target = max(target, MUTATION_TARGET["critical"])
