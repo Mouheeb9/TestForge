@@ -16,3 +16,6 @@
 | D12 | `run_regression` compare les tests impactés entre `base_ref` (extrait via `git archive`) et `head_ref` | Distingue vraie régression (vert → rouge) et échec préexistant (rouge des deux côtés). |
 | D13 | Sous-processus lancés avec `stdin=DEVNULL` | Sous Windows, un enfant qui hérite du stdin MCP du serveur bloque jusqu'au timeout. |
 | D14 | Plugin pytest `server.pytest_plugin` : marqueur `req` + `req_ids` dans les métadonnées du rapport JSON | Traçabilité test → exigence sans dépendre d'un conftest dans la suite. |
+| D15 | Mutant tué = un test VERT sur la cible non mutée devient rouge ; `-x` seulement si la base est 100 % verte | Sur le SUT buggé, des tests sont déjà rouges : ils ne doivent ni tuer ni masquer de mutants. |
+| D16 | Profil `standard` : ajoute « 0 test en échec », « 0 défaut critique ouvert », « ≥ 80 % des exigences couvertes » aux seuils du document | Sans cela, un SUT à 12 bugs connus pourrait obtenir GO sur la seule couverture. |
+| D17 | Le mutant remplace uniquement le segment source du nœud (positions AST) au lieu de `ast.unparse` du module | Conserve la mise en forme : diff d'une ligne, lisible dans le rapport. |
