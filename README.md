@@ -13,3 +13,4 @@ Voir `docs/PROJET.md` (cahier des charges) et `docs/DECISIONS.md`.
 | 4 Implémentation / exécution | ✅ |
 | 5 Mutation + traçabilité + critères de sortie | ✅ |
 | 6 Analyse amont + planification | ✅ |
+| 7 Clôture (5 pourquoi, rapport) + resources + prompts | ✅ |
