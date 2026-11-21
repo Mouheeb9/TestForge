@@ -25,3 +25,15 @@ def test_design_tools_over_mcp(tmp_path):
         return await s.call("generate_boundary_values", {"kind": "int", "min": 0, "max": 60, "name": "hours"})
 
     assert _with_session(tmp_path, f)["list"] == [-1, 0, 1, 59, 60, 61]
+
+
+def test_write_and_run_over_mcp(tmp_path):
+    async def f(s):
+        w = await s.call("write_test_suite", {"cases": [
+            {"id": "TC-1", "req_ids": ["REQ-001"], "target": "payroll_service.hours.validate_hours",
+             "inputs": {"hours": 60}, "expected": 60}], "suite_name": "mcp"})
+        assert w["n_cases"] == 1
+        return await s.call("run_tests", {"target": "v1_buggy"})
+
+    r = _with_session(tmp_path, f)
+    assert r["failed"] == 1 and r["failures"][0]["req_ids"] == ["REQ-001"]  # DEF-1 : 60 h rejetée

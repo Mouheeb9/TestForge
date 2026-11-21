@@ -11,3 +11,8 @@
 | D7 | `sut/work/` = copie git de `v1_buggy` avec historique synthétique (40 commits, ~80 % sur `hours.py`/`tax.py`) ; `apply_fix.py DEF-n` y commite le correctif | Un seul dépôt sert à la fois au churn (`assess_risk`), au `git diff` (`run_regression`) et au test de confirmation. Les commits synthétiques ne touchent qu'une ligne `# rev N` en fin de fichier. |
 | D8 | Cible par défaut des outils : `TF_TARGET`, sinon `sut/work` s'il existe, sinon `sut/v1_buggy` | Les corrections simulées sont visibles sans configuration. |
 | D9 | Paie **hebdomadaire** (40 h / 48 h / 60 h, barème hebdomadaire) | Cohérent avec les seuils d'heures du document ; la user story US-001 parle « du mois » : ambiguïté volontaire. |
+| D10 | Outils d'exécution : cible limitée à `work`/`v1_buggy` ; suites dans `sut/` refusées | La référence saine et la suite dorée sont la vérité terrain : y donner accès aux agents fausserait l'évaluation. `TF_TARGET` (variable d'environnement) reste utilisable par l'évaluation. |
+| D11 | `sut/defect_reports.yaml` = bug tracker (symptôme + REQ, sans localisation) lu par `confirm_fix` | Le scénario « j'ai corrigé DEF-3 » suppose un ticket existant. Les défauts trouvés par les agents reçoivent des ids `TF-xxx`. |
+| D12 | `run_regression` compare les tests impactés entre `base_ref` (extrait via `git archive`) et `head_ref` | Distingue vraie régression (vert → rouge) et échec préexistant (rouge des deux côtés). |
+| D13 | Sous-processus lancés avec `stdin=DEVNULL` | Sous Windows, un enfant qui hérite du stdin MCP du serveur bloque jusqu'au timeout. |
+| D14 | Plugin pytest `server.pytest_plugin` : marqueur `req` + `req_ids` dans les métadonnées du rapport JSON | Traçabilité test → exigence sans dépendre d'un conftest dans la suite. |

@@ -1,0 +1,13 @@
+# TestForge MCP
+
+Serveur MCP « atelier de test » organisé selon le processus de test ISTQB, piloté par des agents LLM.
+Voir `docs/PROJET.md` (cahier des charges) et `docs/DECISIONS.md`.
+
+## État d'avancement
+| Phase | Statut |
+|---|---|
+| 0 Squelette | ✅ |
+| 1 SUT + vérité terrain | ✅ |
+| 2 Modèles | ✅ |
+| 3 Conception | ✅ |
+| 4 Implémentation / exécution | ✅ |

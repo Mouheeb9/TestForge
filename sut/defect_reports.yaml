@@ -1,0 +1,16 @@
+# Outil de suivi (bug tracker) : défauts SIGNALÉS par les utilisateurs / l'équipe, tels qu'ils seraient
+# saisis dans un ticket : symptôme observé + exigence concernée, SANS localisation dans le code.
+# Consulté uniquement par confirm_fix(defect_id) pour savoir quels tests rejouer.
+reports:
+  - {id: DEF-1, req_id: REQ-001, title: "Une semaine de 60 heures est refusée", severity: major}
+  - {id: DEF-2, req_id: REQ-002, title: "Un taux horaire de 9.50 est accepté (sous le minimum)", severity: critical}
+  - {id: DEF-3, req_id: REQ-004, title: "Les heures supplémentaires 41 à 48 sont mal majorées", severity: critical}
+  - {id: DEF-4, req_id: REQ-005, title: "Il manque une heure payée au-delà de 48 h", severity: major}
+  - {id: DEF-5, req_id: REQ-006, title: "Pas de prime pour 2 ans d'ancienneté", severity: major}
+  - {id: DEF-6, req_id: REQ-006, title: "Prime de 5 % seulement à 10 ans d'ancienneté", severity: major}
+  - {id: DEF-7, req_id: REQ-007, title: "Cotisations trop élevées pour les hauts salaires", severity: critical}
+  - {id: DEF-8, req_id: REQ-008, title: "Impôt trop faible au-delà de 2000", severity: critical}
+  - {id: DEF-9, req_id: REQ-009, title: "Erreur d'un centime sur certains montants", severity: minor}
+  - {id: DEF-10, req_id: REQ-011, title: "Crash du bulletin pour une semaine à 0 heure", severity: critical}
+  - {id: DEF-11, req_id: REQ-010, title: "Le net est trop faible (impôt surévalué)", severity: critical}
+  - {id: DEF-12, req_id: REQ-007, title: "Cotisations sous-évaluées quand il y a une prime", severity: major}
