@@ -31,7 +31,7 @@ extend-exclude = ["artifacts", "sut/v1_buggy", "sut/work"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["E501", "B008"]
+ignore = ["E501", "B008", "UP042"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
