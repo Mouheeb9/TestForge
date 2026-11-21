@@ -6,3 +6,8 @@
 | D2 | `uv` comme gestionnaire d'environnement | Disponible sur la machine, rapide, lockfile reproductible. |
 | D3 | `Makefile` + `tasks.py` équivalent | `make` n'est pas installé sous Windows ; `uv run python tasks.py demo` fait la même chose. |
 | D4 | Le serveur log en `WARNING` | Évite de polluer stderr à chaque requête MCP. |
+| D5 | SUT découpé en modules (`hours`, `bonus`, `tax`, `money`, `payslip`, `api`) + façade `calc.py` | Donne du grain à `assess_risk` (churn par fichier) et à `run_regression` (tests impactés par module). |
+| D6 | `v1_buggy/` est **générée** depuis `reference/` par `build_buggy.py` à partir de `bugs.yaml` (extraits `fixed`/`buggy`) | Garantit la cohérence vérité terrain ↔ code ; les lignes de `bugs.yaml` sont vérifiées automatiquement. |
+| D7 | `sut/work/` = copie git de `v1_buggy` avec historique synthétique (40 commits, ~80 % sur `hours.py`/`tax.py`) ; `apply_fix.py DEF-n` y commite le correctif | Un seul dépôt sert à la fois au churn (`assess_risk`), au `git diff` (`run_regression`) et au test de confirmation. Les commits synthétiques ne touchent qu'une ligne `# rev N` en fin de fichier. |
+| D8 | Cible par défaut des outils : `TF_TARGET`, sinon `sut/work` s'il existe, sinon `sut/v1_buggy` | Les corrections simulées sont visibles sans configuration. |
+| D9 | Paie **hebdomadaire** (40 h / 48 h / 60 h, barème hebdomadaire) | Cohérent avec les seuils d'heures du document ; la user story US-001 parle « du mois » : ambiguïté volontaire. |

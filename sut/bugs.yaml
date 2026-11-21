@@ -1,0 +1,112 @@
+# Vérité terrain : 12 bugs injectés dans sut/v1_buggy (générée depuis sut/reference par build_buggy.py).
+# `fixed` = extrait présent dans la version de référence ; `buggy` = extrait dans v1_buggy.
+# `line` = ligne du défaut dans v1_buggy (vérifiée par build_buggy.py).
+bugs:
+  - id: DEF-1
+    req_id: REQ-001
+    file: payroll_service/hours.py
+    line: 14
+    type: relational-operator
+    severity: major
+    description: "`>=` au lieu de `>` : 60 heures (valeur valide) est rejetée."
+    fixed: "if hours < 0 or hours > MAX_HOURS:"
+    buggy: "if hours < 0 or hours >= MAX_HOURS:"
+  - id: DEF-2
+    req_id: REQ-002
+    file: payroll_service/hours.py
+    line: 21
+    type: missing-check
+    severity: critical
+    description: "Le minimum légal (10.00) n'est pas contrôlé : seul un taux <= 0 est rejeté."
+    fixed: "if rate < MIN_RATE or rate > MAX_RATE:"
+    buggy: "if rate <= 0 or rate > MAX_RATE:"
+  - id: DEF-3
+    req_id: REQ-004
+    file: payroll_service/hours.py
+    line: 6
+    type: wrong-constant
+    severity: critical
+    description: "Majoration des heures 41-48 à 20 % au lieu de 25 %."
+    fixed: "OT1_RATE = 1.25"
+    buggy: "OT1_RATE = 1.20"
+  - id: DEF-4
+    req_id: REQ-005
+    file: payroll_service/hours.py
+    line: 31
+    type: off-by-one
+    severity: major
+    description: "Off-by-one : la 49e heure n'est pas payée."
+    fixed: "ot2 = max(0.0, hours - OT1_LIMIT)"
+    buggy: "ot2 = max(0.0, hours - OT1_LIMIT - 1)"
+  - id: DEF-5
+    req_id: REQ-006
+    file: payroll_service/bonus.py
+    line: 12
+    type: relational-operator
+    severity: major
+    description: "`>` au lieu de `>=` : exactement 2 ans d'ancienneté ne donne pas de prime."
+    fixed: "if years >= 2:"
+    buggy: "if years > 2:"
+  - id: DEF-6
+    req_id: REQ-006
+    file: payroll_service/bonus.py
+    line: 8
+    type: relational-operator
+    severity: major
+    description: "`>` au lieu de `>=` : exactement 10 ans donne 5 % au lieu de 10 %."
+    fixed: "if years >= 10:"
+    buggy: "if years > 10:"
+  - id: DEF-7
+    req_id: REQ-007
+    file: payroll_service/tax.py
+    line: 19
+    type: cap-ignored
+    severity: critical
+    description: "Le plafond de l'assiette des cotisations (2000) est ignoré."
+    fixed: "base = min(gross, CONTRIBUTION_CAP)"
+    buggy: "base = gross"
+  - id: DEF-8
+    req_id: REQ-008
+    file: payroll_service/tax.py
+    line: 11
+    type: wrong-constant
+    severity: critical
+    description: "Tranche supérieure taxée à 30 % au lieu de 35 %."
+    fixed: "(2000.0, float(\"inf\"), 0.35),"
+    buggy: "(2000.0, float(\"inf\"), 0.30),"
+  - id: DEF-9
+    req_id: REQ-009
+    file: payroll_service/money.py
+    line: 8
+    type: rounding
+    severity: minor
+    description: "Utilise round() natif (arrondi bancaire sur flottant) : 0.125 donne 0.12."
+    fixed: "return float(Decimal(str(amount)).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))"
+    buggy: "return round(amount, 2)"
+  - id: DEF-10
+    req_id: REQ-011
+    file: payroll_service/payslip.py
+    line: 16
+    type: division-by-zero
+    severity: critical
+    description: "Garde `hours == 0` supprimée : ZeroDivisionError pour une semaine sans heure."
+    fixed: "    if hours == 0:\n        return 0.0\n    return round_money(net / hours)"
+    buggy: "    return round_money(net / hours)"
+  - id: DEF-11
+    req_id: REQ-010
+    file: payroll_service/payslip.py
+    line: 26
+    type: wrong-variable
+    severity: critical
+    description: "L'impôt est calculé sur le brut total au lieu du brut diminué des cotisations."
+    fixed: "tax = income_tax(taxable)"
+    buggy: "tax = income_tax(total_gross)"
+  - id: DEF-12
+    req_id: REQ-007
+    file: payroll_service/payslip.py
+    line: 24
+    type: wrong-variable
+    severity: major
+    description: "La prime d'ancienneté n'est pas soumise à cotisations (assiette = brut de base)."
+    fixed: "contributions = social_contributions(total_gross)"
+    buggy: "contributions = social_contributions(base)"
