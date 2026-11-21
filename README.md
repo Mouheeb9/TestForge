@@ -14,3 +14,4 @@ Voir `docs/PROJET.md` (cahier des charges) et `docs/DECISIONS.md`.
 | 5 Mutation + traçabilité + critères de sortie | ✅ |
 | 6 Analyse amont + planification | ✅ |
 | 7 Clôture (5 pourquoi, rapport) + resources + prompts | ✅ |
+| 8 Agents (Planner, Analyst, Designer, Runner, Critic) + orchestrateur + démo | ✅ |

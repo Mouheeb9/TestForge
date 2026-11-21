@@ -90,7 +90,7 @@ def check_quality(text: str, req_id: str | None = None) -> dict:
                          r"quand .* alors", n):
             add("missing_acceptance_criteria", "critical", "user story sans critères d'acceptation",
                 "Quels critères d'acceptation (exemples Étant donné / Quand / Alors) valident cette story ?")
-        if not re.search(r"\b(afin de|pour que|so that)\b", n):
+        if not re.search(r"\b(afin d|pour que|so that\b)", n):
             add("missing_benefit", "minor", "bénéfice métier (« afin de ») absent")
     if re.search(r"\b(est|sont|sera|seront|doit etre|doivent etre)\s+\w+(e|es|ee|ees)\b", n) and not re.search(
             _norm(ACTORS), n) and not is_story:
