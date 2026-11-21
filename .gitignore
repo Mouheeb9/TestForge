@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.env
+.hypothesis/
+logs/*.jsonl
+artifacts/*
+!artifacts/.gitkeep
+sut/work/
+sut/history_repo/
+eval/results/*.jsonl
