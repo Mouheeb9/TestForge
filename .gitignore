@@ -18,3 +18,4 @@ eval/results/*.jsonl
 eval/results/
 !eval/results/.gitkeep
 sut/.work_cache/
+logs/*.log

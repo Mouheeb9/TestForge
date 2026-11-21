@@ -1,3 +1,0 @@
-[scripted/full] us_ambiguous      rep0 route_ok=True  P=1.00 R=1.00 ok=True  calls= 1 0.8s
-[scripted/full] us_ambiguous      rep1 route_ok=True  P=1.00 R=1.00 ok=True  calls= 1 0.7s
-[scripted/full] us_ambiguous      rep2 route_ok=True  P=1.00 R=1.00 ok=True  calls= 1 0.8s
