@@ -24,4 +24,15 @@ def requirements_path() -> Path:
 
 def target_dir() -> Path:
     """Version du SUT testée par défaut (v1_buggy, ou work/ après apply_fix)."""
-    return Path(os.environ.get("TF_TARGET", sut_dir() / "v1_buggy"))
+    if os.environ.get("TF_TARGET"):
+        return Path(os.environ["TF_TARGET"])
+    work = sut_dir() / "work"
+    return work if (work / "payroll_service").exists() else sut_dir() / "v1_buggy"
+
+
+def resolve(path: str | Path | None, default: Path) -> Path:
+    """Résout un chemin donné par un agent (relatif à la racine du projet)."""
+    if not path:
+        return default
+    p = Path(path)
+    return p if p.is_absolute() else PROJECT_ROOT / p
