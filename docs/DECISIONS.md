@@ -28,3 +28,6 @@
 | D24 | Le Critic reçoit aussi `root_cause_5whys` et `generate_report` (clôture) | Le tableau des agents ne place pas les outils de clôture ; le Critic, indépendant, est le mieux placé. |
 | D25 | Boucle anti-pesticide : Critic (revue de traçabilité) → Designer (survivants + exigences non couvertes) → Runner (re-mesure), 3 tours max, arrêt si seuil atteint ou stagnation | « Le Critic relance le Designer » ; la stagnation évite de brûler le budget. Pour « mes tests passent », la cible est le seuil du profil critique (80 %). |
 | D26 | Le score de mutation est mesuré sur la cible buggée (`sut/work`) | Seuls les tests verts comptent (D15) ; les mutants dont seul un test déjà rouge serait tueur survivent, ce qui plafonne le score : limite documentée. |
+| D27 | Pas de GIF de démo ; transcription texte de `tasks.py demo` dans `docs/demo_transcript.txt` | Capture d'écran animée non automatisable ici ; la transcription est reproductible. |
+| D28 | Évaluation LLM avec Ollama `llama3.2` (local), température 0.2, graine = n° de répétition | Pas de clé API disponible ; une petite variance est nécessaire pour que N = 3 ait un sens. |
+| D29 | Baseline : le modèle reçoit le **code** et les exigences, et doit tagger `@pytest.mark.req` | Cas d'usage typique « écris des tests pour ce code » ; le tag rend la couverture des exigences comparable. |

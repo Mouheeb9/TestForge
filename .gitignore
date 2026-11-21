@@ -17,3 +17,4 @@ sut/history_repo/
 eval/results/*.jsonl
 eval/results/
 !eval/results/.gitkeep
+sut/.work_cache/

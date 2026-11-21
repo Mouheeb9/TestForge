@@ -10,6 +10,7 @@ Usage : python sut/scripts/make_history.py [--commits 40] [--seed 7]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import random
 import subprocess
@@ -37,6 +38,17 @@ def git(*args: str, date: str | None = None) -> str:
     return out.stdout
 
 
+CACHE = WORK.parent / ".work_cache"
+
+
+def _stamp(commits: int, seed: int) -> str:
+    """Empreinte de v1_buggy + paramètres : le cache n'est réutilisé que s'ils n'ont pas changé."""
+    h = hashlib.sha256(f"{commits}:{seed}".encode())
+    for f in sorted((BUGGY / "payroll_service").glob("*.py")):
+        h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()
+
+
 def bump(path: Path, rev: int) -> None:
     lines = path.read_text(encoding="utf-8").splitlines()
     if lines and lines[-1].startswith("# rev "):
@@ -52,6 +64,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args(argv)
     rng = random.Random(a.seed)
+    stamp = _stamp(a.commits, a.seed)
+    if (CACHE / "STAMP").exists() and (CACHE / "STAMP").read_text(encoding="utf-8") == stamp:
+        copy_tree(CACHE / "work", WORK)  # historique déjà construit : copie rapide (déterministe)
+        print(f"sut/work restauré depuis le cache ({a.commits + 1} commits)")
+        return 0
     copy_tree(BUGGY, WORK)
     for f in HOT + COLD:
         bump(WORK / f, 0)
@@ -67,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         git("add", "-A")
         git("commit", "-qm", f"{msg} ({Path(f).name})", date=f"2026-09-{min(day, 30):02d}T10:{i % 60:02d}:00")
     n = git("rev-list", "--count", "HEAD").strip()
+    copy_tree(WORK, CACHE / "work")
+    (CACHE / "STAMP").write_text(stamp, encoding="utf-8")
     print(f"sut/work créé : {n} commits")
     return 0
 

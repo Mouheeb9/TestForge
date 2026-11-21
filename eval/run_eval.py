@@ -237,6 +237,8 @@ async def main_async(a: argparse.Namespace) -> None:
     await fixture_suite()
     for backend in backends:
         variants = ["full"] + ([v for v in VARIANTS if v != "full"] if a.ablations else [])
+        if backend == "scripted":  # politique codée : (b) et (c) sont sans effet par construction
+            variants = [v for v in variants if v in ("full", "no_pesticide")]
         for variant in variants:
             for sc in scenarios:
                 if variant != "full" and sc["id"] not in ABLATION_SCENARIOS:
