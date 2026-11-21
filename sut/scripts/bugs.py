@@ -13,6 +13,7 @@ SUT = Path(__file__).resolve().parent.parent
 REFERENCE = SUT / "reference"
 BUGGY = SUT / "v1_buggy"
 WORK = SUT / "work"
+LF = chr(10)  # fins de ligne Unix, même sous Windows
 
 
 def load_bugs() -> list[dict]:
@@ -32,7 +33,7 @@ def substitute(root: Path, bug: dict, src_key: str, dst_key: str) -> None:
     n = text.count(bug[src_key])
     if n != 1:
         raise RuntimeError(f"{bug['id']}: extrait `{src_key}` trouvé {n} fois dans {path}")
-    path.write_text(text.replace(bug[src_key], bug[dst_key]), encoding="utf-8")
+    path.write_text(text.replace(bug[src_key], bug[dst_key]), encoding="utf-8", newline=LF)
 
 
 def inject(root: Path, bug: dict) -> None:

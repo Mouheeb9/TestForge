@@ -15,7 +15,7 @@ import random
 import subprocess
 from pathlib import Path
 
-from bugs import BUGGY, WORK, copy_tree
+from bugs import BUGGY, LF, WORK, copy_tree
 
 HOT = ["payroll_service/hours.py", "payroll_service/tax.py"]
 COLD = ["payroll_service/bonus.py", "payroll_service/money.py", "payroll_service/payslip.py",
