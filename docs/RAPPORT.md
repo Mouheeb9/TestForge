@@ -100,17 +100,25 @@ Ablations : (a) sans boucle anti-pesticide, (b) sans `assess_risk`, (c) descript
 |---|---|---|---|---|---|
 | Agents + MCP, politique scripted (boucle anti-pesticide) | 3 | 12 | 0 | 87,5 % | 75 % |
 | Ablation (a) : sans boucle anti-pesticide | 1 | 6 | 0 | 60,0 % | — |
+| Agents + MCP, LLM local Ollama llama3.2 (3 B) | 1 | 0 | 0 | 0 % | 0 % |
+| Baseline « un seul prompt », Ollama llama3.2 | 1 | 0 | 13 | 5,0 % | 100 % (marqueurs seulement) |
 
 - **Routage (scripted, 13 scénarios × 3)** : route correcte 100 %, précision 1,00, rappel 1,00, réussite 100 %.
   Attendu par construction (choix d'outils codés) : ces chiffres valident le harnais et les outils, pas un LLM.
 - **Principe 5 mesuré** : retirer la boucle mutation → tests ciblés divise par deux les bugs détectés (12 → 6) et
   fait chuter le score de mutation de 87,5 % à 60 %.
-- **LLM local (Ollama llama3.2, 3 B) — résultats préliminaires** : seulement 4 exécutions (machine saturée, appels
-  de 3 à 10 min, un timeout ; l'évaluation a été interrompue par manque de mémoire). Route correcte 75 %, mais
-  précision 0,25 et rappel 0,06 : le petit modèle appelle rarement le bon outil (ex. `describe_sut` au lieu de
-  `check_requirement_quality` sur la story ambiguë) et n'a écrit aucune suite exploitable. La baseline « un seul
-  prompt » n'a pas pu être mesurée jusqu'au bout. Ces chiffres ne permettent pas de conclure sur le gain MCP vs
-  baseline ; relancer `tasks.py eval` avec `ANTHROPIC_API_KEY` (Claude) sur une machine disponible.
+- **LLM local (Ollama llama3.2, 3 B), 13 scénarios × 1 (+ 2 exécutions d'un premier passage interrompu, 15 au
+  total)** : route correcte 87 %, mais précision 0,53 et rappel 0,17, réussite 13 % (seuls `where` et
+  `where_budget`, qui ne demandent qu'un outil, réussissent). Le petit modèle choisit en général un seul outil
+  puis s'arrête (1,3 appel par scénario) ; il appelle `describe_sut` au lieu de `check_requirement_quality` sur la
+  story ambiguë et n'écrit aucune suite sur `full_cycle` (0/12).
+- **Baseline « un seul prompt » (llama3.2)** : 16 tests syntaxiquement valides et tous tracés vers une exigence
+  (d'où 100 % de « couverture » des exigences, au sens des marqueurs seulement), mais **13 faux positifs** sur la
+  référence saine (oracles faux), 0/12 bug détecté et 5 % de mutation : sans exécution ni rétroaction, le modèle
+  écrit des assertions qu'il ne vérifie pas.
+- **Lecture** : avec un modèle de 3 B, ni les agents + MCP ni le prompt unique ne produisent une suite utile ;
+  l'écart se joue sur la capacité à enchaîner les outils, que le backend scripted montre atteignable (12/12). Le
+  résultat avec un modèle de pointe reste à mesurer : `tasks.py eval` avec `ANTHROPIC_API_KEY` (Claude).
 
 ## 6. Discussion
 
