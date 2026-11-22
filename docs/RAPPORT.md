@@ -117,8 +117,9 @@ Ablations : (a) sans boucle anti-pesticide, (b) sans `assess_risk`, (c) descript
   référence saine (oracles faux), 0/12 bug détecté et 5 % de mutation : sans exécution ni rétroaction, le modèle
   écrit des assertions qu'il ne vérifie pas.
 - **Lecture** : avec un modèle de 3 B, ni les agents + MCP ni le prompt unique ne produisent une suite utile ;
-  l'écart se joue sur la capacité à enchaîner les outils, que le backend scripted montre atteignable (12/12). Le
-  résultat avec un modèle de pointe reste à mesurer : `tasks.py eval` avec `ANTHROPIC_API_KEY` (Claude).
+  l'écart se joue sur la capacité à enchaîner les outils, que le backend scripted montre atteignable (12/12).
+  L'évaluation se limite volontairement à un modèle local gratuit (aucune API payante) ; un modèle plus grand
+  n'a pas été évalué.
 
 ## 6. Discussion
 
@@ -127,7 +128,7 @@ Ablations : (a) sans boucle anti-pesticide, (b) sans `assess_risk`, (c) descript
   de faire évoluer la suite (principe 5).
 - **Limites** : SUT petit et synthétique ; heuristiques lexicales d'ambiguïté ; le backend *scripted* est une
   politique codée (référence haute, pas un résultat de LLM) ; l'évaluation LLM a été faite avec un petit modèle
-  local (llama3.2, 3 B) faute de clé API, ce qui sous-estime vraisemblablement un modèle de pointe ; le score de
+  local gratuit (llama3.2, 3 B), ce qui sous-estime vraisemblablement un modèle de pointe ; le score de
   mutation sur la cible buggée est plafonné par les tests déjà rouges.
 - **Menaces à la validité** : bugs injectés par l'auteur (biais de construction) ; ensembles d'outils « attendus »
   définis par l'auteur ; oracle de la politique scripted écrit à partir des mêmes exigences que la référence ;

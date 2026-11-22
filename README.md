@@ -131,7 +131,7 @@ Voir **[docs/eval_results.md](docs/eval_results.md)** (tableaux complets, écart
 [docs/RAPPORT.md](docs/RAPPORT.md) §5. En bref (backend scripted, 3 répétitions) : 12/12 bugs injectés détectés,
 0 faux positif, mutation 87,5 % sur la référence ; **sans la boucle anti-pesticide : 6/12 et 60 %**. LLM local
 llama3.2 (3 B, 13 scénarios) : route correcte 87 %, précision 0,53, rappel 0,17, réussite 13 % ; baseline un seul
-prompt : 0/12 bug, 13 faux positifs. Colonne Claude à produire avec une clé API.
+prompt : 0/12 bug, 13 faux positifs.
 
 ## État d'avancement
 
@@ -146,14 +146,15 @@ prompt : 0/12 bug, 13 faux positifs. Colonne Claude à produire avec une clé AP
 | 6 Analyse amont + planification | ✅ |
 | 7 Clôture (5 pourquoi, rapport) + resources + prompts | ✅ |
 | 8 Agents (Planner, Analyst, Designer, Runner, Critic) + orchestrateur + démo | ✅ |
-| 9 Évaluation (agents+MCP vs baseline, ablations) | ✅ scripted complet · ✅ Ollama llama3.2 (1 répétition) · Claude à lancer (clé API) |
+| 9 Évaluation (agents+MCP vs baseline, ablations) | ✅ scripted complet · ✅ Ollama llama3.2 (1 répétition) |
 | 10 Finitions (README, tasks/Makefile, CI, rapport) | ✅ |
 
 ## Limites connues
 
 - SUT petit et synthétique ; heuristiques d'ambiguïté lexicales (FR/EN).
 - Le backend `scripted` n'est pas un LLM : il sert de référence haute reproductible, pas de preuve.
-- Sans clé API, l'évaluation LLM utilise un petit modèle local (llama3.2, 3 B) : les chiffres « LLM » sont
-  ceux de ce modèle ; relancer `tasks.py eval` avec `ANTHROPIC_API_KEY` pour la colonne Claude.
+- L'évaluation LLM utilise uniquement un petit modèle local gratuit (llama3.2, 3 B) : les chiffres « LLM » sont
+  ceux de ce modèle (choix de coût : aucune API payante). Le backend `anthropic` reste disponible mais n'a pas
+  été évalué.
 - Le score de mutation mesuré par les agents porte sur la cible buggée : les tests déjà rouges ne comptent pas
   (voir `docs/DECISIONS.md`, D15/D26) ; l'évaluation le mesure aussi sur la référence saine.

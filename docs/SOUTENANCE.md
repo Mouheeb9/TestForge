@@ -87,6 +87,6 @@ Résultats : `docs/eval_results.md`
 
 ## Limites et perspectives
 
-- SUT petit ; heuristiques d'ambiguïté ; évaluation LLM avec un petit modèle local (pas de clé API)
+- SUT petit ; heuristiques d'ambiguïté ; évaluation LLM avec un petit modèle local gratuit (llama3.2, 3 B)
 - Perspectives : autres langages, intégration CI, composition avec d'autres serveurs MCP (GitHub, filesystem),
   tests d'acceptation Gherkin, tableau de bord des traces
