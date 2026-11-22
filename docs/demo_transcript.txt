@@ -1,0 +1,149 @@
+sut/work restauré depuis le cache (41 commits)
+
+==============================================================================
+Scénario 1a : Voici la user story du calcul de salaire, teste-la.
+==============================================================================
+▶ Planner
+  route = new_story, profil = standard
+▶ Analyst
+   · check_requirement_quality
+  ⏸ exigence ambiguë : arrêt avant de tester (principe 3)
+
+[Planner] {"route": "new_story", "profile": "standard", "defect_id": null, "objective": "Voici la user story du calcul de salaire, teste-la."}
+[Analyst] User story NON testable (score 0/100) : vague_term, vague_term, not_measurable, missing_acceptance_criteria, context_mismatch_risk. Questions au Product Owner avant de tester :
+- Selon quelle règle ? Donner la formule ou des exemples de bulletins attendus.
+- Que signifie « correct » ? Quelle formule, quels cas particuliers, quel arrondi ?
+- Quelles valeurs, seuils ou exemples chiffrés définissent le résultat attendu ?
+- Quels critères d'acceptation (exemples Étant donné / Quand / Alors) valident cette story ?
+- La paie est-elle calculée à la semaine ou au mois ?
+Questions au Product Owner :
+  - Selon quelle règle ? Donner la formule ou des exemples de bulletins attendus.
+  - Que signifie « correct » ? Quelle formule, quels cas particuliers, quel arrondi ?
+  - Quelles valeurs, seuils ou exemples chiffrés définissent le résultat attendu ?
+  - Quels critères d'acceptation (exemples Étant donné / Quand / Alors) valident cette story ?
+  - La paie est-elle calculée à la semaine ou au mois ?
+[1 appels d'outils, 1.1 s, LLM scripted]
+
+==============================================================================
+Scénario 1b : Voici la user story clarifiée par le Product Owner : « En tant qu'employé, je veux que mon net hebdomadaire so
+==============================================================================
+▶ Planner
+  route = new_story, profil = standard
+▶ Analyst
+   · check_requirement_quality
+   · extract_test_conditions
+▶ Designer
+   · describe_sut
+   · generate_equivalence_classes
+   · generate_equivalence_classes
+   · generate_equivalence_classes
+   · generate_equivalence_classes
+   · generate_decision_table
+   · write_test_suite
+▶ Runner
+   · run_tests
+   · triage_failure
+   · triage_failure
+   · run_coverage
+   · mutation_score
+▶ Critic
+   · traceability_matrix
+   · exit_criteria_check
+   · generate_report
+
+[Planner] {"route": "new_story", "profile": "standard", "defect_id": null, "objective": "Voici la user story clarifiée par le Product Owner : « En tant qu'employé, je veux que mon net hebdomadaire soit égal au brut total moins 9.18 % de cotisations moins l'impôt afin d'être payé selon la loi. Critères d'acceptation : étant donné 40 h à 20.00, quand le bulletin est calculé, alors le net vaut 692.58. »"}
+[Analyst] 28 conditions de test extraites. Exigences bloquées (à clarifier) : aucune.
+[Designer] Suite écrite : 32 cas couvrant REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-010, REQ-012.
+[Runner] 22 tests verts, 10 rouges ; défauts confirmés : TF-001, TF-002 ; mutation : 37.5 %.
+[Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, mutation_score, req_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-009, REQ-011, REQ-013, REQ-014, REQ-015, US-001.
+[17 appels d'outils, 28.0 s, LLM scripted]
+
+==============================================================================
+Scénario 2 : Mes tests passent à 100 %, je livre ?
+==============================================================================
+▶ Planner
+  route = tests_pass_check, profil = standard
+▶ Runner
+   · run_tests
+   · mutation_score
+  ↻ boucle anti-pesticide 1 : mutation 37.5 % < 80.0 %
+▶ Critic
+   · traceability_matrix
+▶ Designer
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_property_tests
+   · write_test_suite
+▶ Runner
+   · run_tests
+   · mutation_score
+  ↻ boucle anti-pesticide 2 : mutation 62.5 % < 80.0 %
+▶ Critic
+   · traceability_matrix
+▶ Designer
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · generate_boundary_values
+   · write_test_suite
+▶ Runner
+   · run_tests
+   · mutation_score
+  ■ stagnation du score (62.5 %) : fin de la boucle
+▶ Critic
+   · traceability_matrix
+   · exit_criteria_check
+   · generate_report
+
+[Planner] {"route": "tests_pass_check", "profile": "standard", "defect_id": null, "objective": "Mes tests passent à 100 %, je livre ?"}
+[Runner] 22 tests verts, 10 rouges ; défauts confirmés : aucun ; mutation : 37.5 %.
+[Critic] Exigences non couvertes : REQ-009, REQ-011, REQ-013, REQ-014, REQ-015, US-001.
+[Designer] Suite complétée : 92 cas au total.
+[Runner] Score de mutation après tests ciblés : 62.5 %.
+[Critic] Exigences non couvertes : REQ-013, REQ-014, REQ-015, US-001.
+[Designer] Suite complétée : 92 cas au total.
+[Runner] Score de mutation après tests ciblés : 62.5 %.
+[Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, req_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-013, REQ-014, REQ-015, US-001.
+Score de mutation au fil des boucles : 37.5 % → 62.5 % → 62.5 %
+[27 appels d'outils, 127.7 s, LLM scripted]
+
+==============================================================================
+Simulation du correctif par le développeur : apply_fix.py DEF-3
+==============================================================================
+DEF-3 corrigé dans sut/work/payroll_service/hours.py et commité
+
+==============================================================================
+Scénario 3 : J'ai corrigé DEF-3, que dois-je refaire ?
+==============================================================================
+▶ Planner
+  route = fix_confirm, profil = standard
+▶ Runner
+   · confirm_fix
+   · run_regression
+▶ Critic
+   · traceability_matrix
+   · exit_criteria_check
+   · generate_report
+sut/work restauré depuis le cache (41 commits)
+
+[Planner] {"route": "fix_confirm", "profile": "standard", "defect_id": "DEF-3", "objective": "J'ai corrigé DEF-3, que dois-je refaire ?"}
+[Runner] Confirmation DEF-3 : confirmed_fixed. Régression : aucune régression (échecs préexistants déjà rouges sur base_ref).
+[Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, req_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-013, REQ-014, REQ-015, US-001.
+[5 appels d'outils, 7.7 s, LLM scripted]
+
+==============================================================================
+Bilan
+==============================================================================
+Scénario 1a  route=new_story         appels= 1 décision=None  rapport=non
+Scénario 1b  route=new_story         appels=17 décision=NO-GO  rapport=oui
+Scénario 2   route=tests_pass_check  appels=27 décision=NO-GO  rapport=oui
+Scénario 3   route=fix_confirm       appels= 5 décision=NO-GO  rapport=oui
+
+Rapport final : C:\Users\mouhe\Downloads\ProjetModuleAgnes\code\testforge-mcp\artifacts\demo\test_summary_report.md

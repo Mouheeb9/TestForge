@@ -96,7 +96,21 @@ Ablations : (a) sans boucle anti-pesticide, (b) sans `assess_risk`, (c) descript
 
 **Résultats.** Voir `docs/eval_results.md` (tableaux complets et figures). Synthèse :
 
-<!-- RESULTS -->
+| Système (scénario full_cycle) | n | Bugs détectés /12 | Faux positifs | Mutation (réf.) | Exigences couvertes |
+|---|---|---|---|---|---|
+| Agents + MCP, politique scripted (boucle anti-pesticide) | 3 | 12 | 0 | 87,5 % | 75 % |
+| Ablation (a) : sans boucle anti-pesticide | 1 | 6 | 0 | 60,0 % | — |
+
+- **Routage (scripted, 13 scénarios × 3)** : route correcte 100 %, précision 1,00, rappel 1,00, réussite 100 %.
+  Attendu par construction (choix d'outils codés) : ces chiffres valident le harnais et les outils, pas un LLM.
+- **Principe 5 mesuré** : retirer la boucle mutation → tests ciblés divise par deux les bugs détectés (12 → 6) et
+  fait chuter le score de mutation de 87,5 % à 60 %.
+- **LLM local (Ollama llama3.2, 3 B) — résultats préliminaires** : seulement 4 exécutions (machine saturée, appels
+  de 3 à 10 min, un timeout ; l'évaluation a été interrompue par manque de mémoire). Route correcte 75 %, mais
+  précision 0,25 et rappel 0,06 : le petit modèle appelle rarement le bon outil (ex. `describe_sut` au lieu de
+  `check_requirement_quality` sur la story ambiguë) et n'a écrit aucune suite exploitable. La baseline « un seul
+  prompt » n'a pas pu être mesurée jusqu'au bout. Ces chiffres ne permettent pas de conclure sur le gain MCP vs
+  baseline ; relancer `tasks.py eval` avec `ANTHROPIC_API_KEY` (Claude) sur une machine disponible.
 
 ## 6. Discussion
 

@@ -128,7 +128,9 @@ docs/     PROJET.md, DECISIONS.md, eval_results.md, RAPPORT.md, SOUTENANCE.md, f
 ## Résultats
 
 Voir **[docs/eval_results.md](docs/eval_results.md)** (tableaux complets, écarts types, ablations) et
-[docs/RAPPORT.md](docs/RAPPORT.md).
+[docs/RAPPORT.md](docs/RAPPORT.md) §5. En bref (backend scripted, 3 répétitions) : 12/12 bugs injectés détectés,
+0 faux positif, mutation 87,5 % sur la référence ; **sans la boucle anti-pesticide : 6/12 et 60 %**. Résultats LLM
+local (llama3.2) préliminaires (4 exécutions, machine saturée) ; colonne Claude à produire avec une clé API.
 
 ## État d'avancement
 
@@ -143,7 +145,7 @@ Voir **[docs/eval_results.md](docs/eval_results.md)** (tableaux complets, écart
 | 6 Analyse amont + planification | ✅ |
 | 7 Clôture (5 pourquoi, rapport) + resources + prompts | ✅ |
 | 8 Agents (Planner, Analyst, Designer, Runner, Critic) + orchestrateur + démo | ✅ |
-| 9 Évaluation (agents+MCP vs baseline, ablations) | ✅ |
+| 9 Évaluation (agents+MCP vs baseline, ablations) | ✅ scripted complet · ⚠️ Ollama partiel · Claude à lancer (clé API) |
 | 10 Finitions (README, tasks/Makefile, CI, rapport) | ✅ |
 
 ## Limites connues
