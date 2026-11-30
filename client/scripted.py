@@ -241,11 +241,23 @@ def targeted_cases(files: set[str], hist: list[dict], loop: int) -> list[dict]:
             for k in ("total_gross", "contributions", "income_tax", "net"):
                 cases.append(case(f"BV-SLIP-{h}-{r}-{y}-{k}", ["REQ-010", "REQ-012"], "payslip.payslip",
                                   {"hours": h, "rate": r, "years": y}, slip[k], "boundary", fld=k, tol=0.005))
+    if "api" in files:  # REQ-013 : contrat HTTP (partitions valide / invalide)
+        ok = {"hours": 40, "rate": 20, "seniority_years": 0}
+        cases.append(case("API-200", "REQ-013", "api.app", {"method": "POST", "path": "/payslip", "json": ok},
+                          200, "equivalence", desc="entrée valide → 200"))
+        cases.append(case("API-net", "REQ-013", "api.app", {"method": "POST", "path": "/payslip", "json": ok},
+                          S.payslip(40, 20, 0)["net"], "equivalence", fld="net", tol=0.005,
+                          desc="le JSON renvoyé contient le net du bulletin"))
+        for cid, bad in (("API-422-h61", {"hours": 61, "rate": 20}), ("API-422-hm1", {"hours": -1, "rate": 20}),
+                         ("API-422-r5", {"hours": 40, "rate": 5})):
+            cases.append(case(cid, "REQ-013", "api.app", {"method": "POST", "path": "/payslip", "json": bad},
+                              422, "equivalence", desc="entrée invalide → 422"))
     return cases
 
 
 REQ_MODULE = {**{f"REQ-00{i}": "hours" for i in range(1, 6)}, "REQ-006": "bonus", "REQ-007": "tax",
-              "REQ-008": "tax", "REQ-009": "money", "REQ-010": "payslip", "REQ-011": "payslip", "REQ-012": "payslip"}
+              "REQ-008": "tax", "REQ-009": "money", "REQ-010": "payslip", "REQ-011": "payslip", "REQ-012": "payslip",
+              "REQ-013": "api"}
 
 
 def designer(task: str, hist: list[dict]) -> tuple[str, list[Call]]:
@@ -335,6 +347,13 @@ def runner(task: str, hist: list[dict]) -> tuple[str, list[Call]]:
         r = last(hist, "run_regression")
         reg = f" Régression : {r.get('verdict')}." if isinstance(r, dict) else ""
         return f"Confirmation {defect} : {c.get('verdict')}.{reg}", []
+    still_open = re.search(r"DEFAUTS OUVERTS : ([\w\-, ]+)", task)
+    if route == "release" and still_open:
+        confirmed = {h["input"].get("defect_id") for h in hist if h["name"] == "confirm_fix"}
+        for d in re.findall(r"TF-\d{3}|DEF-\d+", still_open.group(1)):
+            if d not in confirmed:
+                return (f"Avant de livrer : test de confirmation du défaut ouvert {d}.",
+                        [("confirm_fix", {"defect_id": d})])
     if "REMESURE" in task:
         if "run_tests" not in names:
             return "Réexécution de la suite complétée.", [("run_tests", {})]
@@ -362,7 +381,10 @@ def runner(task: str, hist: list[dict]) -> tuple[str, list[Call]]:
     defects = [h["result"].get("defect_id") for h in hist if h["name"] == "triage_failure"
                and isinstance(h["result"], dict) and h["result"].get("verdict") == "real_defect"]
     m = last(hist, "mutation_score")
-    return (f"{rt.get('passed')} tests verts, {rt.get('failed')} rouges ; défauts confirmés : "
+    conf = [f"{h['result'].get('defect_id')} {h['result'].get('verdict')}" for h in hist
+            if h["name"] == "confirm_fix" and isinstance(h["result"], dict)]
+    return ((f"Confirmations : {', '.join(conf)}. " if conf else "")
+            + f"{rt.get('passed')} tests verts, {rt.get('failed')} rouges ; défauts confirmés : "
             f"{', '.join(defects) or 'aucun'} ; mutation : {m.get('mutation_score') if m else 'n/a'} %."), []
 
 

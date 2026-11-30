@@ -22,7 +22,7 @@ Questions au Product Owner :
   - Quelles valeurs, seuils ou exemples chiffrés définissent le résultat attendu ?
   - Quels critères d'acceptation (exemples Étant donné / Quand / Alors) valident cette story ?
   - La paie est-elle calculée à la semaine ou au mois ?
-[1 appels d'outils, 1.1 s, LLM scripted]
+[1 appels d'outils, 0.8 s, LLM scripted]
 
 ==============================================================================
 Scénario 1b : Voici la user story clarifiée par le Product Owner : « En tant qu'employé, je veux que mon net hebdomadaire so
@@ -56,7 +56,7 @@ Scénario 1b : Voici la user story clarifiée par le Product Owner : « En tant 
 [Designer] Suite écrite : 32 cas couvrant REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-010, REQ-012.
 [Runner] 22 tests verts, 10 rouges ; défauts confirmés : TF-001, TF-002 ; mutation : 37.5 %.
 [Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, mutation_score, req_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-009, REQ-011, REQ-013, REQ-014, REQ-015, US-001.
-[17 appels d'outils, 28.0 s, LLM scripted]
+[17 appels d'outils, 16.3 s, LLM scripted]
 
 ==============================================================================
 Scénario 2 : Mes tests passent à 100 %, je livre ?
@@ -105,14 +105,14 @@ Scénario 2 : Mes tests passent à 100 %, je livre ?
 [Planner] {"route": "tests_pass_check", "profile": "standard", "defect_id": null, "objective": "Mes tests passent à 100 %, je livre ?"}
 [Runner] 22 tests verts, 10 rouges ; défauts confirmés : aucun ; mutation : 37.5 %.
 [Critic] Exigences non couvertes : REQ-009, REQ-011, REQ-013, REQ-014, REQ-015, US-001.
-[Designer] Suite complétée : 92 cas au total.
+[Designer] Suite complétée : 97 cas au total.
 [Runner] Score de mutation après tests ciblés : 62.5 %.
-[Critic] Exigences non couvertes : REQ-013, REQ-014, REQ-015, US-001.
-[Designer] Suite complétée : 92 cas au total.
+[Critic] Exigences non couvertes : REQ-014, REQ-015, US-001.
+[Designer] Suite complétée : 97 cas au total.
 [Runner] Score de mutation après tests ciblés : 62.5 %.
-[Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, req_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-013, REQ-014, REQ-015, US-001.
+[Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-014, REQ-015, US-001.
 Score de mutation au fil des boucles : 37.5 % → 62.5 % → 62.5 %
-[27 appels d'outils, 127.7 s, LLM scripted]
+[27 appels d'outils, 71.0 s, LLM scripted]
 
 ==============================================================================
 Simulation du correctif par le développeur : apply_fix.py DEF-3
@@ -131,12 +131,41 @@ Scénario 3 : J'ai corrigé DEF-3, que dois-je refaire ?
    · traceability_matrix
    · exit_criteria_check
    · generate_report
-sut/work restauré depuis le cache (41 commits)
 
 [Planner] {"route": "fix_confirm", "profile": "standard", "defect_id": "DEF-3", "objective": "J'ai corrigé DEF-3, que dois-je refaire ?"}
 [Runner] Confirmation DEF-3 : confirmed_fixed. Régression : aucune régression (échecs préexistants déjà rouges sur base_ref).
-[Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, req_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-013, REQ-014, REQ-015, US-001.
-[5 appels d'outils, 7.7 s, LLM scripted]
+[Critic] Décision NO-GO (standard) : critères non atteints : line_coverage, failing_tests, open_critical_defects. Exigences non couvertes : REQ-014, REQ-015, US-001.
+[5 appels d'outils, 6.3 s, LLM scripted]
+
+==============================================================================
+Simulation : le développeur corrige tous les défauts restants (version candidate 1.1)
+==============================================================================
+11 défauts corrigés dans sut/work et commités : DEF-1, DEF-2, DEF-4, DEF-5, DEF-6, DEF-7, DEF-8, DEF-9, DEF-10, DEF-11, DEF-12
+
+==============================================================================
+Scénario 4 : Version 1.1 : l'équipe a livré tous ses correctifs. On livre vendredi, suis-je prêt ?
+==============================================================================
+▶ Planner
+   · assess_risk
+  route = release, profil = standard
+▶ Runner
+   · confirm_fix
+   · confirm_fix
+   · run_tests
+   · run_coverage
+   · mutation_score
+▶ Critic
+   · traceability_matrix
+   · exit_criteria_check
+   · generate_report
+sut/work restauré depuis le cache (41 commits)
+
+[Planner] Hotspots : payroll_service/hours.py, payroll_service/tax.py. 2/6 modules concentrent 88.0 % du budget de tests.
+{"route": "release", "profile": "standard", "defect_id": null, "objective": "Version 1.1 : l'équipe a livré tous ses correctifs. On livre vendredi, suis-je prêt ?"}
+[Runner] Confirmations : TF-001 confirmed_fixed, TF-002 confirmed_fixed. 98 tests verts, 0 rouges ; défauts confirmés : aucun ; mutation : 87.5 %.
+[Critic] Décision GO (standard) : tous les critères de sortie du profil sont atteints ; risque résiduel non nul (principe 1 : les tests montrent la présence de défauts, pas leur absence). Exigences non couvertes : REQ-014, REQ-015, US-001.
+Score de mutation au fil des boucles : 87.5 %
+[9 appels d'outils, 19.5 s, LLM scripted]
 
 ==============================================================================
 Bilan
@@ -145,5 +174,6 @@ Scénario 1a  route=new_story         appels= 1 décision=None  rapport=non
 Scénario 1b  route=new_story         appels=17 décision=NO-GO  rapport=oui
 Scénario 2   route=tests_pass_check  appels=27 décision=NO-GO  rapport=oui
 Scénario 3   route=fix_confirm       appels= 5 décision=NO-GO  rapport=oui
+Scénario 4   route=release           appels= 9 décision=GO  rapport=oui
 
 Rapport final : C:\Users\mouhe\Downloads\ProjetModuleAgnes\code\testforge-mcp\artifacts\demo\test_summary_report.md

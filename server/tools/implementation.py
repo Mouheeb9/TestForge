@@ -37,6 +37,34 @@ def _literal(v: Any) -> str:
     return repr(v)
 
 
+_HTTP_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
+
+
+def _is_http(tc: TestCase) -> bool:
+    """Cas « API HTTP » : target = module.app (application ASGI), inputs = {method, path[, json]}."""
+    return tc.target.endswith(".app") and {"method", "path"} <= set(tc.inputs)
+
+
+def _render_http(tc: TestCase, app: str) -> list[str]:
+    method = str(tc.inputs["method"]).upper()
+    path = str(tc.inputs["path"])
+    if method not in _HTTP_METHODS or not path.startswith("/"):
+        raise ValueError(f"{tc.id}: requête HTTP invalide ({method} {path!r})")
+    body = tc.inputs.get("json")
+    out = ["    from fastapi.testclient import TestClient",
+           f"    response = TestClient({app}).request({method!r}, {path!r}, json={_literal(body)})"]
+    exp = tc.expected
+    if tc.field is None:  # attendu = code de statut HTTP
+        if not isinstance(exp, int) or isinstance(exp, bool):
+            raise ValueError(f"{tc.id}: sans 'field', expected doit être un code HTTP (ex. 200, 422)")
+        return out + [f"    assert response.status_code == {exp!r}"]
+    out += ["    assert response.status_code == 200", f"    result = response.json()[{_literal(tc.field)}]"]
+    if isinstance(exp, int | float) and not isinstance(exp, bool):
+        tol = tc.tolerance if tc.tolerance is not None else 1e-6
+        return out + [f"    assert result == pytest.approx({_literal(exp)}, abs={tol!r})"]
+    return out + [f"    assert result == {_literal(exp)}"]
+
+
 def render_case(tc: TestCase) -> str:
     if not _DOTTED.match(tc.target):
         raise ValueError(f"{tc.id}: target invalide {tc.target!r} (attendu module.fonction)")
@@ -52,6 +80,8 @@ def render_case(tc: TestCase) -> str:
              f'    """{doc}\n\n    Traçabilité : {trace}\n    """',
              f"    from {module} import {func}"]
     exp = tc.expected
+    if _is_http(tc):
+        return "\n".join(lines + _render_http(tc, func)) + "\n"
     if isinstance(exp, dict) and set(exp) == {"raises"}:
         exc = str(exp["raises"])
         if exc not in _ALLOWED_EXC or not hasattr(builtins, exc):
@@ -122,6 +152,8 @@ def register(mcp: FastMCP) -> None:
                "target": "payroll_service.hours.gross_pay", "inputs": {"hours": 41, "rate": 20},
                "expected": 825, "tolerance": 0.01, "field": null, "description": "..."}.
         expected = valeur, ou {"raises": "ValueError"} ; field = clé si le résultat est un dict.
+        Cas API HTTP : target = "payroll_service.api.app", inputs = {"method": "POST", "path": "/payslip",
+        "json": {...}} ; expected = code HTTP attendu (200, 422), ou, avec field, la valeur du champ JSON.
         property_code = code renvoyé par generate_property_tests (écrit dans un fichier séparé).
         Exemple : {"cases": [{"id": "TC-1", "req_ids": ["REQ-001"], "target": "payroll_service.hours.validate_hours",
                    "inputs": {"hours": 61}, "expected": {"raises": "ValueError"}}], "suite_name": "hours"}

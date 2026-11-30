@@ -31,7 +31,7 @@ prêt ? »), découvrent les outils via MCP, choisissent les bons et les enchaî
 
 ```bash
 uv sync                                   # Python 3.11+, installe tout
-uv run python tasks.py demo               # les 3 scénarios de démo (ou : make demo)
+uv run python tasks.py demo               # les 4 scénarios de démo (ou : make demo)
 uv run python tasks.py tools              # liste des outils MCP
 uv run python -m client.cli "Où tester en priorité ?"
 uv run python -m client.cli "J'ai corrigé DEF-3, que dois-je refaire ?" --profile standard

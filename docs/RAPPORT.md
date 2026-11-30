@@ -98,7 +98,7 @@ Ablations : (a) sans boucle anti-pesticide, (b) sans `assess_risk`, (c) descript
 
 | Système (scénario full_cycle) | n | Bugs détectés /12 | Faux positifs | Mutation (réf.) | Exigences couvertes |
 |---|---|---|---|---|---|
-| Agents + MCP, politique scripted (boucle anti-pesticide) | 3 | 12 | 0 | 87,5 % | 75 % |
+| Agents + MCP, politique scripted (boucle anti-pesticide) | 3 | 12 | 0 | 87,5 % | 81,2 % |
 | Ablation (a) : sans boucle anti-pesticide | 1 | 6 | 0 | 60,0 % | — |
 | Agents + MCP, LLM local Ollama llama3.2 (3 B) | 1 | 0 | 0 | 0 % | 0 % |
 | Baseline « un seul prompt », Ollama llama3.2 | 1 | 0 | 13 | 5,0 % | 100 % (marqueurs seulement) |

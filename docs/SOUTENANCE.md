@@ -72,6 +72,15 @@ Module Vérification et test logiciel — ENISO IA-3 — 2026-2027
 - `confirm_fix` : tests de REQ-004 verts → confirmé
 - `run_regression` : seuls les tests impactés par le `git diff`, comparés à `base_ref`
   → « aucune régression (échecs préexistants déjà rouges) »
+- Décision toujours NO-GO : il reste 11 bugs, c'est la bonne réponse
+
+---
+
+## Démo 4 — « Version 1.1, on livre vendredi ? »
+
+- Tous les correctifs livrés → `confirm_fix` sur chaque défaut encore ouvert (TF-001, TF-002 : confirmés)
+- 98 tests verts, 0 rouge ; couverture lignes 98 % ; mutation 87,5 % ; exigences couvertes 81 %
+- **GO**, avec risque résiduel : REQ-014, REQ-015, US-001 ambiguës donc non testées (principe 7)
 
 ---
 

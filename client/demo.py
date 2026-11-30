@@ -1,4 +1,4 @@
-"""Les 3 scénarios de démonstration (§11 du projet), enchaînés dans artifacts/demo/.
+"""Les scénarios de démonstration (§11 du projet), enchaînés dans artifacts/demo/.
 
 Usage : python -m client.demo [--llm scripted|anthropic|ollama] [--keep-fix]
 """
@@ -24,6 +24,7 @@ SCENARIOS = [
     ("1b", f"Voici la user story clarifiée par le Product Owner : {CLARIFIED}"),
     ("2", "Mes tests passent à 100 %, je livre ?"),
     ("3", "J'ai corrigé DEF-3, que dois-je refaire ?"),
+    ("4", "Version 1.1 : l'équipe a livré tous ses correctifs. On livre vendredi, suis-je prêt ?"),
 ]
 
 
@@ -48,6 +49,9 @@ async def main_async(llm: str | None, keep_fix: bool, max_calls: int) -> int:
         if sid == "3":
             banner("Simulation du correctif par le développeur : apply_fix.py DEF-3")
             apply_fix("DEF-3")
+        if sid == "4":
+            banner("Simulation : le développeur corrige tous les défauts restants (version candidate 1.1)")
+            apply_fix("ALL")
         banner(f"Scénario {sid} : {need[:110]}")
         r = await run_need(need, llm=llm, max_calls=max_calls, run_id=f"demo-{sid}")
         results.append((sid, r))

@@ -140,7 +140,15 @@ async def run_need(need: str, profile: str | None = None, llm: str | LLMClient |
                 await agent("Designer", h + "Conditions et exigences issues de l'Analyst :\n" + a.text[:3000])
 
         if route in ("new_story", "full_cycle", "release", "tests_pass_check", "failure") and not outcome.get("blocked"):
-            await agent("Runner", h + "Exécute et mesure la suite actuelle (artifacts/tests).")
+            extra = ""
+            if route == "release":  # avant une livraison : tester la confirmation des défauts encore ouverts
+                ds = json.loads(await s.read_resource("artifact://defects"))
+                still_open = [d["id"] for d in ds if isinstance(d, dict) and d.get("status") == "open"] \
+                    if isinstance(ds, list) else []
+                if still_open:
+                    extra = (f"\nDEFAUTS OUVERTS : {', '.join(still_open)} (test de confirmation avec confirm_fix "
+                             "avant la décision de livraison)")
+            await agent("Runner", h + "Exécute et mesure la suite actuelle (artifacts/tests)." + extra)
 
         if route == "fix_confirm":
             await agent("Runner", h + f"Le défaut {plan.get('defect_id')} serait corrigé : test de confirmation puis "
