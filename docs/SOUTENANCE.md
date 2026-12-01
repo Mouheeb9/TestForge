@@ -61,9 +61,10 @@ Module Vérification et test logiciel — ENISO IA-3 — 2026-2027
 
 ## Démo 2 — « Mes tests passent à 100 %, je livre ? »
 
-- `mutation_score` : 37,5 % → survivants (bornes, opérateurs)
+- Le développeur arrive avec sa suite : 22 tests, tous verts
+- `mutation_score` : 37,5 % seulement → survivants (bornes, opérateurs)
 - Critic → Designer : valeurs limites ciblées + exigences non couvertes
-- Re-mesure : 62,5 % ; nouveaux défauts trouvés aux bornes (60 h, 2 ans, 10 ans…)
+- Re-mesure : 62,5 % ; 24 nouveaux tests rouges = bugs que la suite laissait passer (60 h, 2 ans, 10 ans…)
 
 ---
 
@@ -79,7 +80,7 @@ Module Vérification et test logiciel — ENISO IA-3 — 2026-2027
 ## Démo 4 — « Version 1.1, on livre vendredi ? »
 
 - Tous les correctifs livrés → `confirm_fix` sur chaque défaut encore ouvert (TF-001, TF-002 : confirmés)
-- 98 tests verts, 0 rouge ; couverture lignes 98 % ; mutation 87,5 % ; exigences couvertes 81 %
+- 88 tests verts, 0 rouge ; couverture lignes 97 % ; mutation 87,5 % ; exigences couvertes 81 %
 - **GO**, avec risque résiduel : REQ-014, REQ-015, US-001 ambiguës donc non testées (principe 7)
 
 ---

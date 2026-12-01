@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 import shutil
 import subprocess
@@ -32,6 +33,22 @@ def banner(s: str) -> None:
     print("\n" + "=" * 78 + f"\n{s}\n" + "=" * 78, flush=True)
 
 
+def developer_suite(art: Path) -> tuple[int, int]:
+    """Scénario 2 : le développeur arrive avec SA suite, entièrement verte.
+
+    Simulée en ne gardant de la suite écrite au scénario 1b que les tests qui passent (elle ne voit donc
+    aucun des bugs déjà trouvés). Renvoie (tests gardés, tests retirés).
+    """
+    from server.tools.implementation import _safe_name, write_test_suite
+
+    run = json.loads((art / "runs" / "latest.json").read_text(encoding="utf-8"))
+    red = {t["nodeid"].split("::")[-1].split("[")[0] for t in run["tests"] if t["outcome"] != "passed"}
+    cases = json.loads((art / "tests" / "generated_cases.json").read_text(encoding="utf-8"))
+    green = [c for c in cases if f"test_{_safe_name(c['id'])}" not in red]
+    write_test_suite(green, "generated")
+    return len(green), len(cases) - len(green)
+
+
 def apply_fix(*args: str) -> None:
     subprocess.run([sys.executable, str(ROOT / "sut" / "scripts" / "apply_fix.py"), *args], check=True,
                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
@@ -46,6 +63,10 @@ async def main_async(llm: str | None, keep_fix: bool, max_calls: int) -> int:
     apply_fix("--reset")
     results = []
     for sid, need in SCENARIOS:
+        if sid == "2":
+            banner("Le développeur arrive avec sa propre suite de tests")
+            kept, dropped = developer_suite(art)
+            print(f"Suite du développeur : {kept} tests, tous verts sur la version actuelle")
         if sid == "3":
             banner("Simulation du correctif par le développeur : apply_fix.py DEF-3")
             apply_fix("DEF-3")

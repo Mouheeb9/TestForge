@@ -267,9 +267,8 @@ def confirm(defect_id: str, suite_path: str | None = None, target: str | None = 
         known = [x.id for x in load_defects()] + list(tracker_reports())
         return {"defect_id": defect_id, "verdict": "unknown_defect", "known_defects": known}
     r = execute(suite_path, target)
-    if d.test_nodeid:
-        primary = [t for t in r.tests if t.nodeid == d.test_nodeid]
-    else:
+    primary = [t for t in r.tests if d.test_nodeid and t.nodeid == d.test_nodeid]
+    if not primary:  # pas de test d'origine (ou il a été retiré de la suite) : tests de l'exigence
         primary = [t for t in r.tests if d.req_id and d.req_id in t.req_ids]
     pids = {t.nodeid for t in primary}
     neighbors = [t for t in r.tests if t.nodeid not in pids and d.req_id and d.req_id in t.req_ids]

@@ -66,6 +66,13 @@ def _header(plan: dict[str, Any], need: str) -> str:
             f"DEFAUT : {plan.get('defect_id') or '-'}\n")
 
 
+def _suite_size(log: list[dict]) -> int | None:
+    """Nombre de cas de la suite après le dernier write_test_suite de ce besoin (None s'il n'y en a pas eu)."""
+    sizes = [c["result"].get("n_cases") for c in log if c["tool"] == "write_test_suite"
+             and isinstance(c["result"], dict)]
+    return sizes[-1] if sizes else None
+
+
 async def _survivors_brief(session: MCPSession, limit: int = 20) -> tuple[float | None, str]:
     raw = json.loads(await session.read_resource("artifact://mutation/latest"))
     if "mutation_score" not in raw:
@@ -176,10 +183,14 @@ async def run_need(need: str, profile: str | None = None, llm: str | LLMClient |
                             max_turns=3)
                 trace = json.loads(await s.read_resource("artifact://traceability"))
                 uncovered = ", ".join(trace.get("not_covered", [])) or "aucune"
+                before = _suite_size(log)
                 await agent("Designer", h + f"BOUCLE ANTI-PESTICIDE {loop + 1}. Le Critic a trouvé des mutants "
                             f"survivants (score {score} %) et des exigences non couvertes. Écris des tests CIBLÉS "
                             f"qui tuent les survivants et couvrent ces exigences, en ajoutant (append=true) à la "
                             f"suite existante.\nEXIGENCES NON COUVERTES : {uncovered}\nSurvivants :\n{brief}")
+                if before is not None and _suite_size(log) == before:
+                    say("  ■ aucun nouveau test pertinent à ajouter : fin de la boucle")
+                    break
                 await agent("Runner", h + "REMESURE après ajout de tests ciblés : run_tests puis mutation_score.")
             if history:
                 score, _ = await _survivors_brief(s)

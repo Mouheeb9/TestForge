@@ -360,7 +360,11 @@ def runner(task: str, hist: list[dict]) -> tuple[str, list[Call]]:
         if "mutation_score" not in names:
             return "Re-mesure du score de mutation (même graine).", [("mutation_score", {"max_mutants": 40, "seed": 0})]
         m = last(hist, "mutation_score")
-        return f"Score de mutation après tests ciblés : {m.get('mutation_score')} %.", []
+        rt = last(hist, "run_tests") or {}
+        red = rt.get("failed", 0) + rt.get("errors", 0)
+        found = (f" {red} test(s) ajouté(s) échouent : des bugs que la suite d'origine laissait passer."
+                 if red else "")
+        return f"Score de mutation après tests ciblés : {m.get('mutation_score')} %.{found}", []
     if "run_tests" not in names:
         return "Exécution de la suite : run_tests.", [("run_tests", {})]
     rt = last(hist, "run_tests")
@@ -381,6 +385,9 @@ def runner(task: str, hist: list[dict]) -> tuple[str, list[Call]]:
     defects = [h["result"].get("defect_id") for h in hist if h["name"] == "triage_failure"
                and isinstance(h["result"], dict) and h["result"].get("verdict") == "real_defect"]
     m = last(hist, "mutation_score")
+    if route == "tests_pass_check":
+        return (f"Votre suite : {rt.get('passed')} tests verts, {rt.get('failed')} rouges. Mais elle ne détecte que "
+                f"{m.get('mutation_score') if m else 'n/a'} % des mutants : verte ne veut pas dire efficace."), []
     conf = [f"{h['result'].get('defect_id')} {h['result'].get('verdict')}" for h in hist
             if h["name"] == "confirm_fix" and isinstance(h["result"], dict)]
     return ((f"Confirmations : {', '.join(conf)}. " if conf else "")
